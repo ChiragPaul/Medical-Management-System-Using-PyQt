@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate__animated animate__fadeInUp">
+    <h1 class="mb-4">Inventory Management</h1>
+    <button class="btn btn-primary mb-3 animate__animated animate__bounceIn" data-bs-toggle="modal" data-bs-target="#addModal">Add Item</button>
+    <table class="table table-striped animate__animated animate__fadeIn">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Supplier</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in inventory %}
+            <tr class="animate__animated animate__fadeInLeft">
+                <td>{{ item.id }}</td>
+                <td>{{ item.item }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.supplier }}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" data-id="{{ item.id }}" data-item="{{ item.item }}" data-quantity="{{ item.quantity }}" data-supplier="{{ item.supplier }}" onclick="editItem(this)">Edit</button>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="{{ item.id }}">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label>Item</label>
+                        <input type="text" name="item" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Quantity</label>
+                        <input type="number" name="quantity" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Supplier</label>
+                        <input type="text" name="supplier" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" name="id" id="editId">
+                    <div class="mb-3">
+                        <label>Item</label>
+                        <input type="text" name="item" id="editItem" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Quantity</label>
+                        <input type="number" name="quantity" id="editQuantity" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Supplier</label>
+                        <input type="text" name="supplier" id="editSupplier" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editItem(btn) {
+    const id = btn.dataset.id;
+    const item = btn.dataset.item;
+    const quantity = btn.dataset.quantity;
+    const supplier = btn.dataset.supplier;
+    document.getElementById('editId').value = id;
+    document.getElementById('editItem').value = item;
+    document.getElementById('editQuantity').value = quantity;
+    document.getElementById('editSupplier').value = supplier;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+{% endblock %}

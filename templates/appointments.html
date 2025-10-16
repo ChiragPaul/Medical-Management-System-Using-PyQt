@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate__animated animate__fadeInUp">
+    <h1 class="mb-4">Appointment Management</h1>
+    <button class="btn btn-primary mb-3 animate__animated animate__bounceIn" data-bs-toggle="modal" data-bs-target="#addModal">Schedule Appointment</button>
+    <table class="table table-striped animate__animated animate__fadeIn">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date/Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr class="animate__animated animate__fadeInLeft">
+                <td>{{ appointment.id }}</td>
+                <td>{{ appointment.patient }}</td>
+                <td>{{ appointment.doctor }}</td>
+                <td>{{ appointment.datetime }}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" data-id="{{ appointment.id }}" data-patient="{{ appointment.patient }}" data-doctor="{{ appointment.doctor }}" data-datetime="{{ appointment.datetime }}" onclick="editAppointment(this)">Reschedule</button>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="{{ appointment.id }}">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Cancel?')">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Schedule Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label>Patient</label>
+                        <input type="text" name="patient" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Doctor</label>
+                        <input type="text" name="doctor" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Date/Time</label>
+                        <input type="datetime-local" name="datetime" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reschedule Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" name="id" id="editId">
+                    <div class="mb-3">
+                        <label>Patient</label>
+                        <input type="text" name="patient" id="editPatient" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Doctor</label>
+                        <input type="text" name="doctor" id="editDoctor" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Date/Time</label>
+                        <input type="datetime-local" name="datetime" id="editDatetime" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editAppointment(btn) {
+    const id = btn.dataset.id;
+    const patient = btn.dataset.patient;
+    const doctor = btn.dataset.doctor;
+    const datetime = btn.dataset.datetime;
+    document.getElementById('editId').value = id;
+    document.getElementById('editPatient').value = patient;
+    document.getElementById('editDoctor').value = doctor;
+    document.getElementById('editDatetime').value = datetime;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+{% endblock %}

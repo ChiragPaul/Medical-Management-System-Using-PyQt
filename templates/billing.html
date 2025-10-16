@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate__animated animate__fadeInUp">
+    <h1 class="mb-4">Billing Management</h1>
+    <button class="btn btn-primary mb-3 animate__animated animate__bounceIn" data-bs-toggle="modal" data-bs-target="#addModal">Add Bill</button>
+    <table class="table table-striped animate__animated animate__fadeIn">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bill in bills %}
+            <tr class="animate__animated animate__fadeInLeft">
+                <td>{{ bill.id }}</td>
+                <td>{{ bill.patient }}</td>
+                <td>{{ bill.amount }}</td>
+                <td>{{ bill.status }}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" data-id="{{ bill.id }}" data-patient="{{ bill.patient }}" data-amount="{{ bill.amount }}" data-status="{{ bill.status }}" onclick="editBill(this)">Edit</button>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="{{ bill.id }}">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Bill</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label>Patient</label>
+                        <input type="text" name="patient" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Amount</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" class="form-control" required>
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Bill</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" name="id" id="editId">
+                    <div class="mb-3">
+                        <label>Patient</label>
+                        <input type="text" name="patient" id="editPatient" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Amount</label>
+                        <input type="number" step="0.01" name="amount" id="editAmount" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" id="editStatus" class="form-control" required>
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editBill(btn) {
+    const id = btn.dataset.id;
+    const patient = btn.dataset.patient;
+    const amount = btn.dataset.amount;
+    const status = btn.dataset.status;
+    document.getElementById('editId').value = id;
+    document.getElementById('editPatient').value = patient;
+    document.getElementById('editAmount').value = amount;
+    document.getElementById('editStatus').value = status;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+{% endblock %}
